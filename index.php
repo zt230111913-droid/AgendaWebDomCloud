@@ -333,7 +333,7 @@ $hayError = isset($_GET['error']) && $_GET['error'] === 'noexiste';
 
     <link
         rel="stylesheet"
-        href="css/estilos.css?v=9"
+        href="css/estilos.css?v=10"
     >
 
 </head>
@@ -377,6 +377,10 @@ $hayError = isset($_GET['error']) && $_GET['error'] === 'noexiste';
                 Mis eventos
             </a>
 
+            <a href="explorar.php">
+                <span>⌕</span>
+                Explorar
+            </a>
 
             <a
                 href="registrar.php"

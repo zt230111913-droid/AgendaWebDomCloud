@@ -1686,6 +1686,134 @@ textarea {
 
 
 /* ==========================================
+   EXPLORAR EVENTOS
+========================================== */
+
+.explorar-panel {
+
+    padding: 22px;
+
+}
+
+
+.explorar-busqueda {
+
+    max-width: 650px;
+
+    margin-bottom: 18px;
+
+}
+
+
+.explorar-busqueda label {
+
+    display: block;
+
+    margin-bottom: 7px;
+
+    font-weight: 700;
+
+}
+
+
+.explorar-busqueda .form-input {
+
+    width: 100%;
+
+}
+
+
+.explorar-ayuda {
+
+    margin: 7px 0 0;
+
+    color: var(--texto-suave);
+
+    font-size: 13px;
+
+}
+
+
+.explorar-mensaje:empty {
+
+    display: none;
+
+}
+
+
+.explorar-resultados {
+
+    display: grid;
+
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+
+    gap: 16px;
+
+}
+
+
+.explorar-evento {
+
+    padding: 18px;
+
+    border: 1px solid var(--borde);
+
+}
+
+
+.explorar-evento h2 {
+
+    margin: 0 0 12px;
+
+    font-family: var(--titulo);
+
+    font-size: 18px;
+
+}
+
+
+.explorar-detalles {
+
+    display: grid;
+
+    gap: 4px;
+
+    color: var(--texto-suave);
+
+    font-size: 14px;
+
+}
+
+
+.explorar-detalle,
+.explorar-descripcion {
+
+    margin: 0;
+
+}
+
+
+.explorar-detalle strong {
+
+    color: var(--texto);
+
+}
+
+
+.explorar-descripcion {
+
+    margin-top: 14px;
+
+    padding-top: 12px;
+
+    border-top: 1px solid var(--borde);
+
+    white-space: pre-wrap;
+
+}
+
+
+/* ==========================================
    DETALLE DEL EVENTO
 ========================================== */
 
