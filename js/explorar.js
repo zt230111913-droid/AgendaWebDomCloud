@@ -2,11 +2,13 @@
 
 const formulario = document.querySelector('#formulario-explorar');
 const campoBusqueda = document.querySelector('#buscar-eventos');
+const campoCategoria = document.querySelector('#categoria');
 const mensaje = document.querySelector('#explorar-mensaje');
 const total = document.querySelector('#explorar-total');
 const resultados = document.querySelector('#explorar-resultados');
 
 let controladorActual = null;
+let espera;
 
 function mostrarMensaje(texto, tipo = 'status') {
     mensaje.replaceChildren();
@@ -86,17 +88,27 @@ function crearTarjeta(evento) {
     return tarjeta;
 }
 
-function pintarEventos(eventos) {
+function pintarEventos(datos) {
     resultados.replaceChildren();
+    const eventos = datos.eventos;
+    const buscando = datos.filtros.q !== '' || Number(datos.filtros.categoria) !== 0;
 
     if (eventos.length === 0) {
-        mostrarMensaje('No hay eventos que coincidan con esta búsqueda.');
+        total.textContent = '';
+        mostrarMensaje(
+            buscando
+                ? 'Sin resultados para tu búsqueda.'
+                : 'Aún no tienes eventos registrados.'
+        );
         return;
     }
 
     mostrarMensaje('');
     const tarjetas = eventos.map(crearTarjeta);
     resultados.append(...tarjetas);
+    const sufijo = datos.total === 1 ? '' : 's';
+    total.textContent = `${datos.total} evento${sufijo} `
+        + (buscando ? `encontrado${sufijo}` : `registrado${sufijo}`);
 }
 
 async function cargarEventos() {
@@ -107,7 +119,11 @@ async function cargarEventos() {
     const controlador = new AbortController();
     controladorActual = controlador;
     const url = new URL('api.php', window.location.href);
-    url.searchParams.set('q', campoBusqueda.value.trim());
+    const parametros = new URLSearchParams({
+        q: campoBusqueda.value.trim(),
+        categoria: campoCategoria.value
+    });
+    url.search = parametros.toString();
 
     mostrarMensaje('Cargando tus eventos…');
     total.textContent = '';
@@ -117,6 +133,18 @@ async function cargarEventos() {
             headers: { Accept: 'application/json' },
             signal: controlador.signal
         });
+
+        if (respuesta.status === 401) {
+            resultados.replaceChildren();
+            total.textContent = '';
+            mostrarErrorSesion();
+            return;
+        }
+
+        if (!respuesta.ok) {
+            throw new Error(`La API respondió HTTP ${respuesta.status}.`);
+        }
+
         let datos;
         try {
             datos = await respuesta.json();
@@ -127,27 +155,18 @@ async function cargarEventos() {
             throw new Error('El servidor devolvió una respuesta que no es JSON válida.');
         }
 
-        if (respuesta.status === 401) {
-            resultados.replaceChildren();
-            total.textContent = '';
-            mostrarErrorSesion();
-            return;
+        if (
+            !datos
+            || !Array.isArray(datos.eventos)
+            || !Number.isInteger(datos.total)
+            || !datos.filtros
+            || typeof datos.filtros.q !== 'string'
+            || !Number.isInteger(Number(datos.filtros.categoria))
+        ) {
+            throw new Error('La respuesta de la API no tiene el formato esperado.');
         }
 
-        if (!respuesta.ok) {
-            throw new Error(
-                datos && typeof datos.error === 'string'
-                    ? datos.error
-                    : `No se pudieron cargar los eventos (HTTP ${respuesta.status}).`
-            );
-        }
-
-        if (!datos || !Array.isArray(datos.eventos)) {
-            throw new Error('La respuesta de la API no contiene una lista de eventos válida.');
-        }
-
-        pintarEventos(datos.eventos);
-        total.textContent = `${datos.eventos.length} evento${datos.eventos.length === 1 ? '' : 's'}`;
+        pintarEventos(datos);
     } catch (error) {
         if (error.name === 'AbortError') {
             return;
@@ -166,9 +185,18 @@ async function cargarEventos() {
 
 formulario.addEventListener('submit', (evento) => {
     evento.preventDefault();
+    clearTimeout(espera);
     cargarEventos();
 });
 
-campoBusqueda.addEventListener('input', cargarEventos);
+campoBusqueda.addEventListener('input', () => {
+    clearTimeout(espera);
+    espera = setTimeout(cargarEventos, 300);
+});
+
+campoCategoria.addEventListener('change', () => {
+    clearTimeout(espera);
+    cargarEventos();
+});
 
 cargarEventos();

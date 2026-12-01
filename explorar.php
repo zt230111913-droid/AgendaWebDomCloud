@@ -4,6 +4,14 @@ require_once __DIR__ . '/partes/sesion.php';
 $usuarioAutenticado = isset($_SESSION['uid'])
     && is_int($_SESSION['uid'])
     && $_SESSION['uid'] > 0;
+
+$categorias = [];
+if ($usuarioAutenticado) {
+    require_once __DIR__ . '/conexion.php';
+    $categorias = $pdo->query(
+        'SELECT id, nombre FROM categorias ORDER BY nombre'
+    )->fetchAll();
+}
 ?>
 <!DOCTYPE html>
 <html lang="es">
@@ -11,8 +19,8 @@ $usuarioAutenticado = isset($_SESSION['uid'])
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Explorar eventos - AgendaWeb</title>
-    <link rel="stylesheet" href="css/estilos.css?v=10">
-    <script src="js/explorar.js?v=1" defer></script>
+    <link rel="stylesheet" href="css/estilos.css?v=11">
+    <script src="js/explorar.js?v=2" defer></script>
 </head>
 <body>
 <header class="barra-superior">
@@ -72,6 +80,19 @@ $usuarioAutenticado = isset($_SESSION['uid'])
             <p id="ayuda-busqueda" class="explorar-ayuda">
                 Los resultados se actualizan mientras escribes.
             </p>
+            <label for="categoria">Filtrar por categoría</label>
+            <select class="form-select" id="categoria" name="categoria">
+                <option value="0">Todas las categorías</option>
+                <?php foreach ($categorias as $categoria): ?>
+                    <option value="<?= (int) $categoria['id'] ?>">
+                        <?= htmlspecialchars(
+                            $categoria['nombre'],
+                            ENT_QUOTES,
+                            'UTF-8'
+                        ) ?>
+                    </option>
+                <?php endforeach; ?>
+            </select>
         </form>
 
         <div id="explorar-mensaje" class="explorar-mensaje" role="status" aria-live="polite">

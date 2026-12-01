@@ -1723,6 +1723,13 @@ textarea {
 }
 
 
+.explorar-busqueda .form-select {
+
+    width: 100%;
+
+}
+
+
 .explorar-ayuda {
 
     margin: 7px 0 0;
