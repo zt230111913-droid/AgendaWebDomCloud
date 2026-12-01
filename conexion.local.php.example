@@ -8,7 +8,7 @@ if (!defined('AGENDAWEB_CONNECTION')) {
 return [
     'host' => 'localhost',
     'port' => '3306',
-    'database' => 'agendagerawweb_db',
-    'username' => 'agendagerawweb',
+    'database' => 'agendaweb',
+    'username' => 'agendaweb_usuario',
     'password' => 'CAMBIA_POR_TU_CONTRASENA_MYSQL',
 ];
