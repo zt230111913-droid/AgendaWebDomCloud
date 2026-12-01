@@ -275,6 +275,7 @@ function crearTarjeta(evento) {
     encabezado.className = 'event-card-top';
     const titulo = crearElemento('h3', '', evento.titulo);
     const etiquetaCategoria = crearElemento('span', 'category-badge', evento.categoria);
+    etiquetaCategoria.dataset.categoria = evento.categoria;
     encabezado.append(titulo, etiquetaCategoria);
 
     const detalles = document.createElement('div');
